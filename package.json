@@ -1,0 +1,15 @@
+{
+  "name": "calendar-commerce",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": ["apps/web", "packages/*"],
+  "scripts": {
+    "dev:web": "npm run dev -w apps/web",
+    "build:web": "npm run build -w apps/web",
+    "test:web": "npm run test -w apps/web",
+    "test:core": "npm run test -w packages/design-core",
+    "gen:templates": "npm run gen:templates -w packages/design-core",
+    "typecheck": "npm run typecheck -w packages/design-core && npm run typecheck -w apps/web"
+  },
+  "engines": { "node": ">=20.9" }
+}
