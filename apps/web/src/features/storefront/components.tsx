@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { cn, formatINR } from '@/lib/utils';
 import type { Banner, ProductSummary } from '@/types/api';
+import { FORMATS } from '@cal/design-core/formats';
 import { DeskFlipbook } from './desk-mockup';
 import type { Orientation } from './orientation-filter';
 import { prefetchFor } from '@/lib/navigation';
@@ -27,13 +28,19 @@ export function Price({ value, compareAt, from = false, className }: { value: st
 export function ProductCard({ product, priority = false, size = 'default', orientation }: { product: ProductSummary; priority?: boolean; size?: 'default' | 'large'; orientation?: Orientation }) {
   const saving = product.compare_at_price && Number(product.compare_at_price) > Number(product.price_from) ? Math.round((1 - Number(product.price_from) / Number(product.compare_at_price)) * 100) : 0;
   const badge = saving ? `Save ${saving}%` : product.is_bestseller ? 'Best seller' : product.is_gift_pick ? 'Gift pick' : null;
+  const large = size === 'large';
+  // The calendar is sized by its shape so binding and easel always fit inside the picture box: a portrait page
+  // drawn at full width is taller than the box (it was cut off at the bottom on phones).
+  const t = product.preview_template;
+  const portrait = t ? FORMATS[t.format_code]?.orientation === 'portrait' : false;
+  const mockupWidth = portrait ? (large ? 'max-w-[62%] sm:max-w-[50%]' : 'max-w-[62%] sm:max-w-[80%]') : large ? 'max-w-[86%] sm:max-w-[82%]' : 'max-w-[92%]';
   return (
     <Link href={orientation ? `/products/${product.slug}?orientation=${orientation}` : `/products/${product.slug}`} className="group flex h-full flex-col">
-      <div className={cn('relative overflow-hidden rounded-[22px] bg-secondary', size === 'large' ? 'aspect-[5/4]' : 'aspect-[4/5]')}>
+      <div className={cn('relative overflow-hidden rounded-[22px] bg-secondary', large ? 'aspect-square sm:aspect-[5/4]' : 'aspect-square sm:aspect-[4/5]')}>
         {product.preview_template ? (
           // The product's own design, cover page, drawn in its real format (with an orientation filter: that orientation's layout).
           <div className="grid size-full place-items-center bg-secondary px-[8%] transition-transform duration-700 ease-out group-hover:scale-[1.03]">
-            <DeskFlipbook template={product.preview_template} mode="hover" indicator={false} className={cn('w-full', size === 'large' ? undefined : 'max-w-[92%]')} />
+            <DeskFlipbook template={product.preview_template} mode="hover" indicator={false} className={cn('w-full', mockupWidth)} />
           </div>
         ) : product.image ? (
           <Image
@@ -160,15 +167,15 @@ export function JsonLd({ data }: { data: Record<string, unknown> }) {
 /** Collection / format chips; scroll sideways on phones. */
 export function CategoryTabs({ items, active }: { items: { href: string; label: string; key: string }[]; active: string }) {
   return (
-    <nav aria-label="Collections" className="no-scrollbar -mx-4 overflow-x-auto px-4">
-      <ul className="flex w-max gap-2">
+    <nav aria-label="Collections" className="no-scrollbar -mx-4 snap-x overflow-x-auto scroll-px-4 px-4 [mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)] sm:[mask-image:none]">
+      <ul className="flex w-max gap-2 pr-6 sm:pr-0">
         {items.map((it) => (
           <li key={it.key}>
             <Link
               href={it.href}
               aria-current={it.key === active ? 'page' : undefined}
               className={cn(
-                'inline-flex h-10 items-center rounded-full border px-4 text-[14px] transition-colors',
+                'inline-flex h-11 snap-start items-center whitespace-nowrap rounded-full border px-4 text-[14px] transition-colors',
                 it.key === active ? 'border-foreground bg-foreground text-white' : 'border-foreground/15 text-foreground/70 hover:border-foreground/40 hover:text-foreground',
               )}
             >
@@ -219,11 +226,13 @@ export function PageIntro({ eyebrow, title, description, aside }: { eyebrow?: st
 /** Numbers row (reference: "facts about us in numbers"): light numerals, quiet labels, no boxes. */
 export function FactRow({ facts }: { facts: { label: string; value: string }[] }) {
   return (
-    <dl className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-[repeat(auto-fit,minmax(8rem,1fr))]">
+    // Up to 3 facts sit in one row at every width (none left alone on a second line); 4 or more form a 2 × 2 grid
+    // on phones. Numerals shrink with the screen.
+    <dl className={cn('grid gap-x-3 sm:gap-x-4 lg:gap-x-6', facts.length <= 3 ? 'auto-cols-fr grid-flow-col' : 'grid-cols-2 gap-y-8 sm:grid-cols-[repeat(auto-fit,minmax(8rem,1fr))]')}>
       {facts.map((f) => (
-        <div key={f.label} className="flex flex-col-reverse items-center justify-end text-center">
-          <dt className="mt-2 max-w-[11rem] text-[13px] leading-snug text-muted-foreground">{f.label}</dt>
-          <dd className="whitespace-nowrap text-[2rem] font-light leading-none tracking-[-0.05em] tabular-nums md:text-[2.75rem]">{f.value}</dd>
+        <div key={f.label} className="flex min-w-0 flex-col-reverse items-center justify-end text-center">
+          <dt className="mt-2 max-w-[11rem] text-[12px] leading-snug text-muted-foreground sm:text-[13px]">{f.label}</dt>
+          <dd className="whitespace-nowrap text-[clamp(1.25rem,6.2vw,2rem)] font-light leading-none tracking-[-0.05em] tabular-nums md:text-[clamp(1.4rem,2.9vw,2.75rem)]">{f.value}</dd>
         </div>
       ))}
     </dl>

@@ -43,8 +43,10 @@ export function useReducedMotion(): boolean {
 }
 
 /*
- * First user interaction (scroll, touch, pointer move, wheel or key). Decorative work that needs the
- * heavy renderer or large API payloads (page-turning previews) waits for it, so the page loads light.
+ * First user interaction (scroll, touch, pointer move, wheel or key), or the page settling after load.
+ * Decorative work that needs the heavy renderer or large API payloads (page-turning previews) waits for
+ * it, so the page loads light. Without the after-load start, a phone showed blank calendars until the
+ * visitor touched the screen.
  */
 let interacted = false;
 const listeners = new Set<() => void>();
@@ -56,9 +58,21 @@ function markInteracted() {
   listeners.forEach((l) => l());
   listeners.clear();
 }
+const SETTLE_MS = 1200; // after the load event, then the next idle moment
+let settleScheduled = false;
+function startAfterLoad() {
+  if (settleScheduled) return;
+  settleScheduled = true;
+  const idle = () =>
+    typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback(markInteracted, { timeout: 2000 }) : setTimeout(markInteracted, 0);
+  const afterLoad = () => window.setTimeout(idle, SETTLE_MS);
+  if (document.readyState === 'complete') afterLoad();
+  else window.addEventListener('load', afterLoad, { once: true });
+}
 const subscribeInteraction = (cb: () => void) => {
   if (interacted) return () => {};
   if (listeners.size === 0) for (const e of EVENTS) window.addEventListener(e, markInteracted, { capture: true, passive: true });
+  startAfterLoad();
   listeners.add(cb);
   return () => listeners.delete(cb);
 };
