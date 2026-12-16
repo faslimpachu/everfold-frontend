@@ -3,6 +3,7 @@
 import { useCallback, useState } from 'react';
 import { ApiError, uploadWithProgress } from '@/lib/api';
 import type { AssetInfo } from '@/types/api';
+import { preparePhoto } from './prepare-photo';
 
 export const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 export const MAX_UPLOAD_MB = 25;
@@ -20,7 +21,8 @@ export interface UploadItem {
 
 /** Client-side pre-checks only; the server re-validates every file. */
 export function precheck(file: File): string | null {
-  if (!ACCEPTED_TYPES.includes(file.type) && !/\.(jpe?g|png|webp)$/i.test(file.name)) return 'Use JPG, PNG or WebP photos.';
+  // HEIC (iPhone) is converted to JPEG in the browser before upload, when the browser can read it.
+  if (!ACCEPTED_TYPES.includes(file.type) && !/image\/hei[cf]/i.test(file.type) && !/\.(jpe?g|png|webp|hei[cf])$/i.test(file.name)) return 'Use JPG, PNG or WebP photos.';
   if (file.size > MAX_UPLOAD_MB * 1024 * 1024) return `Photo is larger than ${MAX_UPLOAD_MB} MB.`;
   return null;
 }
@@ -35,8 +37,9 @@ export function useUploads(onUploaded: (asset: AssetInfo) => void) {
   const runOne = useCallback(
     async (item: UploadItem) => {
       patch(item.key, { status: 'uploading', progress: 0, error: undefined });
+      const file = await preparePhoto(item.file);
       const form = new FormData();
-      form.append('file', item.file, item.file.name);
+      form.append('file', file, file.name);
       form.append('rights_confirmed', 'true');
       try {
         const asset = await uploadWithProgress<AssetInfo>('/assets/', form, (p) => patch(item.key, { progress: p }));
