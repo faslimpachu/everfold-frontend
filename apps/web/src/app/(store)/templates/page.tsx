@@ -4,6 +4,7 @@ import { FreeToDesign, rupees, storeFacts } from '@/features/storefront/marketin
 import { TemplateCard } from '@/features/storefront/template-card';
 import { breadcrumbJsonLd, itemListJsonLd, pageMetadata } from '@/lib/seo';
 import { serverApi } from '@/lib/server-api';
+import { cn } from '@/lib/utils';
 import type { TemplateSummary } from '@/types/api';
 
 export const revalidate = 120;
@@ -66,7 +67,12 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
             ))}
           </nav>
           {entries.map(([name, items], i) => (
-            <section key={name} id={anchor(name)} className="scroll-mt-24 pt-14 md:pt-20">
+            <section
+              key={name}
+              id={anchor(name)}
+              // Collections below the first are laid out only when scrolled near: 100+ cards otherwise block the main thread on phones.
+              className={cn('scroll-mt-24 pt-14 md:pt-20', i > 0 && '[contain-intrinsic-size:auto_1800px] [content-visibility:auto]')}
+            >
               <div className="mb-8 flex items-baseline gap-4 border-t border-border pt-5">
                 <span className="font-display text-2xl text-accent tabular-nums">{String(i + 1).padStart(2, '0')}</span>
                 <h2 className="text-3xl md:text-4xl">{name}</h2>
