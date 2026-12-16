@@ -34,7 +34,8 @@ function SlideView({ slide, name, priority, sizes }: { slide: GallerySlide; name
   if (slide.type === 'image')
     return <Image src={slide.image.url} alt={slide.image.alt_text || name} fill priority={priority} fetchPriority={priority ? 'high' : undefined} sizes={sizes} className="object-cover" unoptimized={skipOptimise(slide.image.url)} />;
   return (
-    <div className="grid h-full w-full place-items-center bg-[radial-gradient(120%_80%_at_50%_110%,rgb(var(--mist))_0%,rgb(var(--secondary))_60%)] px-[6%]">
+    // A fixed single track: the mockup's percentage width resolves against the slide, never against its own content.
+    <div className="grid h-full w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center bg-[radial-gradient(120%_80%_at_50%_110%,rgb(var(--mist))_0%,rgb(var(--secondary))_60%)] px-[6%]">
       <DeskMockup template={slide.template} pageIndex={slide.pageIndex} />
     </div>
   );
