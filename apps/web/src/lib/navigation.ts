@@ -98,6 +98,9 @@ export function headerCta(site: SiteSettings | null): { label: string; href: str
 /** Active state: exact for "/", prefix match for sections (e.g. /products/classic → Collections). */
 export function isActive(pathname: string, href: string): boolean {
   const path = href.split(/[?#]/)[0] || '/';
+  // When Vercel regenerates the cached home page, the server sees its path as "/index" while the browser sees "/".
+  // Treating both as home keeps the server HTML and the client render the same (otherwise React hydration error #418).
+  if (pathname === '/index') pathname = '/';
   if (path === '/') return pathname === '/';
   return pathname === path || pathname.startsWith(`${path}/`);
 }

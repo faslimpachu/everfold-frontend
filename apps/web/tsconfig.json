@@ -38,13 +38,14 @@
     "**/*.tsx",
     ".next-build/types/**/*.ts",
     ".next-dev-alt/types/**/*.ts",
+    ".next-lh/types/**/*.ts",
     ".next-prod-new/types/**/*.ts",
     ".next-prod/types/**/*.ts",
     ".next-seo/types/**/*.ts",
     ".next-seo2/types/**/*.ts",
     ".next/types/**/*.ts",
     "next-env.d.ts",
-    ".next-lh/types/**/*.ts"
+    ".next-dev-live/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",
