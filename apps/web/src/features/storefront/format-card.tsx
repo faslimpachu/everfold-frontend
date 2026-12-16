@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { cn } from '@/lib/utils';
+import { cn, skipOptimise } from '@/lib/utils';
 
 /**
  * A true-to-proportion drawing of a desk-calendar page (or the admin's own preview image for the format).
@@ -11,7 +11,7 @@ export function FormatSketch({ widthMm, heightMm, imageUrl, className }: { width
     <div className={cn('grid place-items-center', className)}>
       <div className={cn('relative max-w-full', portrait ? 'h-full' : 'h-[78%]')} style={{ aspectRatio: `${widthMm} / ${heightMm}` }}>
         {imageUrl ? (
-          <Image src={imageUrl} alt="" fill sizes="200px" className="object-contain" unoptimized />
+          <Image src={imageUrl} alt="" fill sizes="200px" className="object-contain" unoptimized={skipOptimise(imageUrl)} />
         ) : (
           <div aria-hidden className="absolute inset-0 flex flex-col bg-white shadow-[0_14px_24px_-16px_rgb(24_43_58/0.45),0_0_0_1px_rgb(24_43_58/0.08)]">
             {/* wire-o binding along the top */}

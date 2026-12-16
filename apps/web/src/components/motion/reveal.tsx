@@ -1,12 +1,13 @@
 'use client';
 
-import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { useLayoutEffect, useRef, useState } from 'react';
+import { useInView, useReducedMotion } from '@/hooks/use-in-view';
+import { cn } from '@/lib/utils';
 
 export const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
 /**
- * Gentle reveal on scroll.
+ * Gentle reveal on scroll (CSS transition, no animation library).
  * - Server HTML is always fully visible (no-JS readers, crawlers and the LCP element are never hidden).
  * - After hydration, only blocks that start below the fold are armed; they fade/slide 16px in once.
  * - prefers-reduced-motion: no movement at all.
@@ -24,14 +25,12 @@ export function Reveal({ children, className, delay = 0 }: { children: React.Rea
 
   const hidden = armed && !inView;
   return (
-    <motion.div
+    <div
       ref={ref}
-      className={className}
-      initial={false}
-      animate={hidden ? { opacity: 0, y: 16 } : { opacity: 1, y: 0 }}
-      transition={hidden ? { duration: 0 } : { duration: 0.7, ease: EASE_OUT, delay }}
+      className={cn(className, armed && !hidden && 'transition-[opacity,transform] duration-700 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)]', hidden && 'translate-y-4 opacity-0')}
+      style={armed && !hidden && delay ? { transitionDelay: `${delay}s` } : undefined}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }

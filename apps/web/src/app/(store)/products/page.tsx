@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import { EmptyState } from '@/components/ui/misc';
-import { Breadcrumbs, CategoryTabs, FactRow, NumberedSteps, PageIntro, ProductGrid } from '@/features/storefront/components';
+import { Breadcrumbs, CategoryTabs, FactRow, JsonLd, NumberedSteps, PageIntro, ProductGrid } from '@/features/storefront/components';
 import { CategoryImage, collectionTabs, ListingBanners, MADE_TO_ORDER_STEPS, listingFacts } from '@/features/storefront/listing';
 import { OrientationFilter, parseOrientation } from '@/features/storefront/orientation-filter';
 import { TrackEvent } from '@/components/analytics';
-import { pageMetadata } from '@/lib/seo';
+import { breadcrumbJsonLd, itemListJsonLd, pageMetadata } from '@/lib/seo';
 import { serverApi } from '@/lib/server-api';
 import type { Category, Paginated, ProductSummary, SiteSettings } from '@/types/api';
 
@@ -69,6 +69,8 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         <p className="eyebrow mb-6">Made to order</p>
         <NumberedSteps steps={MADE_TO_ORDER_STEPS} />
       </section>
+      <JsonLd data={breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Desk calendars', path: '/products' }])} />
+      {items.length > 0 && <JsonLd data={itemListJsonLd(title, items.map((p) => ({ name: p.name, path: `/products/${p.slug}`, image: p.image?.url })))} />}
     </div>
   );
 }

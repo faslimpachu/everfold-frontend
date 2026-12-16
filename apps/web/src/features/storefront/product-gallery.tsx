@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
 import Image from 'next/image';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Dialog } from '@/components/ui/overlays';
-import { cn } from '@/lib/utils';
+import { cn, skipOptimise } from '@/lib/utils';
 import type { ProductImage } from '@/types/api';
 import { DeskMockup, type PreviewTemplate } from './desk-mockup';
 
@@ -27,9 +27,12 @@ function slideLabel(s: GallerySlide) {
   return s.type === 'design' ? s.label : (KIND_LABEL[s.image.kind ?? ''] ?? null);
 }
 
+/** Shared by the phone carousel and the desktop view so the first image has one srcset and one preload. */
+const MAIN_SIZES = '(min-width: 1024px) 50vw, 100vw';
+
 function SlideView({ slide, name, priority, sizes }: { slide: GallerySlide; name: string; priority?: boolean; sizes: string }) {
   if (slide.type === 'image')
-    return <Image src={slide.image.url} alt={slide.image.alt_text || name} fill priority={priority} sizes={sizes} className="object-cover" unoptimized />;
+    return <Image src={slide.image.url} alt={slide.image.alt_text || name} fill priority={priority} fetchPriority={priority ? 'high' : undefined} sizes={sizes} className="object-cover" unoptimized={skipOptimise(slide.image.url)} />;
   return (
     <div className="grid h-full w-full place-items-center bg-[radial-gradient(120%_80%_at_50%_110%,rgb(var(--mist))_0%,rgb(var(--secondary))_60%)] px-[6%]">
       <DeskMockup template={slide.template} pageIndex={slide.pageIndex} />
@@ -73,7 +76,7 @@ export function ProductGallery({ slides, name }: { slides: GallerySlide[]; name:
         <div ref={strip} onScroll={onScroll} className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto rounded-[22px]" aria-label={`${name} images`}>
           {slides.map((s, i) => (
             <button key={i} type="button" onClick={() => (setActive(i), setZoom(true))} className="relative aspect-square w-full shrink-0 snap-center bg-secondary" aria-label={`Enlarge image ${i + 1}`}>
-              <SlideView slide={s} name={name} priority={i === 0} sizes="100vw" />
+              <SlideView slide={s} name={name} priority={i === 0} sizes={MAIN_SIZES} />
             </button>
           ))}
         </div>
@@ -99,7 +102,7 @@ export function ProductGallery({ slides, name }: { slides: GallerySlide[]; name:
                 aria-pressed={i === active}
               >
                 {s.type === 'image' ? (
-                  <Image src={s.image.url} alt="" fill sizes="76px" className="object-cover" unoptimized />
+                  <Image src={s.image.url} alt="" fill sizes="76px" className="object-cover" unoptimized={skipOptimise(s.image.url)} />
                 ) : (
                   <div className="grid h-full place-items-center px-1.5">
                     <DeskMockup template={s.template} pageIndex={s.pageIndex} className="w-full" />
@@ -110,7 +113,7 @@ export function ProductGallery({ slides, name }: { slides: GallerySlide[]; name:
           </div>
         )}
         <div className="group relative aspect-square overflow-hidden rounded-[24px] bg-secondary">
-          <SlideView slide={current} name={name} priority sizes="(min-width: 1024px) 50vw, 100vw" />
+          <SlideView slide={current} name={name} priority sizes={MAIN_SIZES} />
           {slideLabel(current) && <span className="glass-pill pointer-events-none absolute left-4 top-4">{slideLabel(current)}</span>}
           <button
             type="button"

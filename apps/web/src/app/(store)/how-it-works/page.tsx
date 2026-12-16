@@ -100,7 +100,7 @@ export default async function HowItWorksPage() {
             Design a personalised desk calendar on your phone in about ten minutes. Your work saves as you go, so you can stop and come back any time.
           </p>
           <div className="flex flex-wrap gap-3">
-            <Link href="/create" className="inline-flex h-12 items-center rounded-full bg-foreground px-6 text-[14px] font-medium text-background transition-colors hover:bg-foreground/85">
+            <Link href="/create" prefetch={false} className="inline-flex h-12 items-center rounded-full bg-foreground px-6 text-[14px] font-medium text-background transition-colors hover:bg-foreground/85">
               Start designing
             </Link>
             <TextLink href="/templates">Browse designs</TextLink>

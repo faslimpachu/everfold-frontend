@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { serverApi } from '@/lib/server-api';
 import { cn } from '@/lib/utils';
 import type { TemplateSummary } from '@/types/api';
+import { prefetchFor } from '@/lib/navigation';
 
 /**
  * Shared building blocks for the brand pages (How it works, About, Contact).
@@ -67,7 +68,7 @@ export function CtaBand({ eyebrow, title, body, primary, secondary }: { eyebrow?
             {body && <p className="max-w-lg text-[16px] leading-relaxed text-white/70">{body}</p>}
           </div>
           <div className="flex flex-wrap gap-3 md:justify-end">
-            <Link href={primary.href} className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[14px] font-medium text-ink transition-colors hover:bg-white/85">
+            <Link href={primary.href} prefetch={prefetchFor(primary.href)} className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[14px] font-medium text-ink transition-colors hover:bg-white/85">
               {primary.label} <ArrowUpRight className="size-4" />
             </Link>
             {secondary && (
@@ -131,5 +132,64 @@ export function Timeline({ items }: { items: { when: string; title: string; body
         </li>
       ))}
     </ol>
+  );
+}
+
+/**
+ * "What's free" for the free-calendar search intent. Only things that really cost nothing are listed:
+ * designing and previewing (guest designs need no account), the printable 2027 calendar pages, and free
+ * delivery when the shipping settings offer it. The printed calendar itself is paid, and the copy says so.
+ */
+export function FreeToDesign({ facts, headingLevel = 'h2', contained = true }: { facts: StoreFacts; headingLevel?: 'h2' | 'h3'; contained?: boolean }) {
+  const H = headingLevel;
+  const items = [
+    {
+      title: 'Design your calendar online, free',
+      body: `Pick any of our ${facts.designCount ? `${facts.designCount} ` : ''}calendar templates and personalise it on your phone or computer: photos, birthdays, anniversaries and festivals. No sign-up needed to start.`,
+      href: '/create',
+      link: 'Start designing',
+    },
+    {
+      title: 'Free calendar templates',
+      body: 'Every design is free to browse, customise and preview month by month. Change photos, layouts, fonts and colours as often as you like.',
+      href: '/templates',
+      link: 'Browse templates',
+    },
+    {
+      title: 'Free printable 2027 calendar',
+      body: 'All twelve months with national, gazetted, restricted and Kerala holidays, ready to print at home.',
+      href: '/calendar-2027',
+      link: 'Open the 2027 calendar',
+    },
+    ...(facts.freeFrom
+      ? [{ title: `Free delivery on ${facts.freeFrom}+ calendars`, body: `Order ${facts.freeFrom} or more printed calendars and delivery across India is on us${facts.shipping ? `; otherwise it is ${rupees(facts.shipping)} per order` : ''}.`, href: '/shipping-policy', link: 'Delivery details' }]
+      : []),
+  ];
+  return (
+    <section className={cn(contained ? 'container py-16 md:py-24' : 'border-t border-border pt-14 md:pt-20')} aria-labelledby="free-to-design-title">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-10">
+        <div className="space-y-4">
+          <p className="eyebrow">Free to design</p>
+          <H id="free-to-design-title" className="display-lg text-balance">
+            Personalised photo calendar 2027, designed free
+          </H>
+          <p className="max-w-md text-[16px] leading-relaxed text-muted-foreground">
+            Make a custom desk calendar online at no cost. You only pay when you order the printed calendar
+            {facts.price ? `, from ${rupees(facts.price)} with GST included` : ''}.
+          </p>
+        </div>
+        <ul className="grid gap-px overflow-hidden rounded-[22px] bg-border sm:grid-cols-2">
+          {items.map((f) => (
+            <li key={f.title} className="flex flex-col gap-3 bg-background p-6 md:p-8">
+              <h3 className="text-[17px] font-medium tracking-[-0.02em]">{f.title}</h3>
+              <p className="text-[14.5px] leading-relaxed text-muted-foreground">{f.body}</p>
+              <Link href={f.href} prefetch={prefetchFor(f.href)} className="mt-auto inline-flex min-h-11 w-fit items-center gap-1.5 text-[14px] font-medium underline-offset-4 hover:underline">
+                {f.link} <ArrowUpRight className="size-4" aria-hidden />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }

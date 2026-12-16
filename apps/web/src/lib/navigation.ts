@@ -104,3 +104,9 @@ export function isActive(pathname: string, href: string): boolean {
 
 /** Links that open another site get target=_blank. */
 export const isExternal = (href: string) => /^https?:\/\//.test(href);
+
+/**
+ * Links into the editor (/create, /studio) are not prefetched from the viewport: prefetching loads and runs the
+ * editor's large code on every storefront page that shows a "Create" button. The editor loads on click instead.
+ */
+export const prefetchFor = (href: string | null | undefined): false | undefined => (href && /^\/(create|studio)(\/|\?|$)/.test(href) ? false : undefined);

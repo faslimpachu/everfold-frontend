@@ -1,6 +1,6 @@
 'use client';
 
-import { monthGrid, monthName, weekdayLabels, type WeekStart } from '@cal/design-core';
+import { monthGrid, monthName, weekdayLabels, type WeekStart } from '@cal/design-core/calendar';
 import { Printer } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';

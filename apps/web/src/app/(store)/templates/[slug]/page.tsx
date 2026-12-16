@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils';
+import { cn, skipOptimise } from '@/lib/utils';
 import { FORMATS } from '@cal/design-core';
 import { Check } from 'lucide-react';
 import type { Metadata } from 'next';
@@ -61,6 +61,8 @@ export default async function TemplateDetailPage({ params, searchParams }: { par
           <div className="panel grain bg-peach grid place-items-center px-[7%] py-10 sm:py-14 lg:sticky lg:top-24 lg:self-start lg:py-16">
             <DeskFlipbook
               template={{ slug: template.slug, name: template.name, format_code: template.format_code, preview_image_url: template.preview_image_url }}
+              priority
+              sizes="(min-width: 1024px) 40vw, 80vw"
               // portrait pages stand tall: narrower on wide screens so the sticky panel fits the window
               className={cn('w-full', FORMATS[template.format_code]?.orientation === 'portrait' ? 'max-w-[86%] sm:max-w-[72%] lg:max-w-[62%]' : 'lg:max-w-[88%]')}
             />
@@ -149,7 +151,7 @@ export default async function TemplateDetailPage({ params, searchParams }: { par
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {template.images.map((img) => (
               <li key={img.id} className="relative aspect-[4/3] overflow-hidden rounded-[22px] bg-secondary">
-                <Image src={img.url} alt={img.alt_text} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover" unoptimized />
+                <Image src={img.url} alt={img.alt_text} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover" unoptimized={skipOptimise(img.url)} />
               </li>
             ))}
           </ul>

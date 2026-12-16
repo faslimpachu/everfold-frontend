@@ -115,7 +115,7 @@ export function ProductPurchasePanel({ product, previewHref, selectedVariantId }
             {unavailable ? (
               <span>Currently unavailable</span>
             ) : (
-              <Link href={`/create?product=${product.slug}&variant=${variant?.id}`} data-testid="personalise-cta">
+              <Link href={`/create?product=${product.slug}&variant=${variant?.id}`} prefetch={false} data-testid="personalise-cta">
                 <span className="flex-1 text-left">Customize this calendar</span>
                 <span className="grid size-10 place-items-center rounded-full bg-accent text-foreground transition-transform duration-300 group-hover:rotate-45">
                   <ArrowUpRight />
@@ -135,21 +135,21 @@ export function ProductPurchasePanel({ product, previewHref, selectedVariantId }
       </div>
 
       <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border text-sm">
-        <div className="flex items-start gap-2.5 bg-background p-3.5">
-          <PackageCheck className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
-          <div>
-            <dt className="text-xs text-muted-foreground">Availability</dt>
-            <dd className="font-medium">{AVAILABILITY[product.availability] ?? product.availability}</dd>
-          </div>
+        <div className="bg-background py-3.5 pl-10 pr-3.5">
+          <dt className="relative text-xs text-muted-foreground">
+            <PackageCheck className="absolute -left-6 top-0.5 size-4 text-accent" aria-hidden />
+            Availability
+          </dt>
+          <dd className="font-medium">{AVAILABILITY[product.availability] ?? product.availability}</dd>
         </div>
-        <div className="flex items-start gap-2.5 bg-background p-3.5">
-          <Truck className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
-          <div>
-            <dt className="text-xs text-muted-foreground">Printed in</dt>
-            <dd className="font-medium">
-              {product.production_days_min}–{product.production_days_max} working days
-            </dd>
-          </div>
+        <div className="bg-background py-3.5 pl-10 pr-3.5">
+          <dt className="relative text-xs text-muted-foreground">
+            <Truck className="absolute -left-6 top-0.5 size-4 text-accent" aria-hidden />
+            Printed in
+          </dt>
+          <dd className="font-medium">
+            {product.production_days_min}–{product.production_days_max} working days
+          </dd>
         </div>
       </dl>
 

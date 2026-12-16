@@ -5,8 +5,8 @@ import Link from 'next/link';
 import { Star } from 'lucide-react';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useInView, useReducedMotion } from 'framer-motion';
-import { FORMATS } from '@cal/design-core';
+import { useHasInteracted, useInView, useReducedMotion } from '@/hooks/use-in-view';
+import { FORMATS } from '@cal/design-core/formats';
 import dynamic from 'next/dynamic';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
@@ -26,18 +26,21 @@ export const FORMAT_ASPECT: Record<string, number> = Object.fromEntries(Object.e
  * Template preview: the admin-uploaded preview image when there is one (fast, optimised),
  * otherwise the live render of January (each template's own composition).
  */
-export function TemplatePreview({ template, className, pageIndex = 1 }: { template: TemplateSummary; className?: string; pageIndex?: number }) {
+export function TemplatePreview({ template, className, pageIndex = 1, priority = false, sizes }: { template: TemplateSummary; className?: string; pageIndex?: number; priority?: boolean; sizes?: string }) {
   const aspect = FORMAT_ASPECT[template.format_code] ?? 1.414;
+  // Live renders need the layout engine and each template's document: start them on the visitor's first
+  // scroll, touch, mouse move or key press, so a page full of designs doesn't block the main thread on load.
+  const engaged = useHasInteracted();
   if (template.preview_image_url && pageIndex === 1) {
     return (
       <div className={cn('relative w-full overflow-hidden rounded-[3px] bg-card', className)} style={{ aspectRatio: `1 / ${aspect}` }}>
-        <Image src={template.preview_image_url} alt={`${template.name} template preview`} fill sizes="(min-width: 1024px) 22vw, (min-width: 640px) 33vw, 50vw" className="object-cover" />
+        <Image src={template.preview_image_url} alt={`${template.name} template preview`} fill priority={priority} fetchPriority={priority ? 'high' : undefined} sizes={sizes ?? '(min-width: 1024px) 22vw, (min-width: 640px) 33vw, 50vw'} className="object-cover" />
       </div>
     );
   }
   return (
     <div className={cn('w-full overflow-hidden rounded-[3px]', className)} style={{ aspectRatio: `1 / ${aspect}` }}>
-      <TemplateThumb slug={template.slug} aspect={aspect} pageIndex={pageIndex} />
+      {engaged ? <TemplateThumb slug={template.slug} aspect={aspect} pageIndex={pageIndex} /> : <div className="h-full w-full rounded bg-muted" role="img" aria-label={`${template.name} template preview`} />}
     </div>
   );
 }
@@ -83,19 +86,25 @@ const TURN_MS = 760;
  * name and price count too. On touch screens "hover" cards turn while they sit in the middle of the screen.
  * Pages are drawn only near the viewport, and dropped again when the preview is scrolled far away.
  */
-export function useFlipPlayer(ref: RefObject<HTMLElement | null>, slug: string, { mode = 'hover', startPage = 1, interval = 2800, hoverInterval = 1150, delay = 0 }: FlipOptions = {}): FlipPlayer {
-  const reduce = useReducedMotion() ?? false;
-  const visible = useInView(ref, { margin: '-12% 0px -12% 0px' });
-  const centred = useInView(ref, { margin: '-32% 0px -32% 0px' });
-  const near = useInView(ref, { margin: '400px 0px 400px 0px' });
-  const detail = useQuery({ queryKey: ['template', slug], queryFn: () => api<TemplateDetail>(`/templates/${slug}/`), staleTime: 10 * 60_000, enabled: near });
+export function useFlipPlayer(ref: RefObject<HTMLElement | null>, slug: string, { mode = 'hover', startPage = 1, interval = 2800, hoverInterval = 1150, delay = 0, hasPreviewImage = false }: FlipOptions & { hasPreviewImage?: boolean } = {}): FlipPlayer {
+  const reduce = useReducedMotion();
+  // Turning pages needs the template document and the live renderer: wait for the visitor's first scroll,
+  // touch, mouse move or key press so neither competes with the page load (observers start then too).
+  const engaged = useHasInteracted();
+  const visible = useInView(ref, { margin: '-12% 0px -12% 0px', enabled: engaged });
+  const centred = useInView(ref, { margin: '-32% 0px -32% 0px', enabled: engaged });
+  const near = useInView(ref, { margin: '400px 0px 400px 0px', enabled: engaged });
+  const detail = useQuery({ queryKey: ['template', slug], queryFn: () => api<TemplateDetail>(`/templates/${slug}/`), staleTime: 10 * 60_000, enabled: near && engaged });
   const count = Math.max(detail.data?.document.pages.length ?? 13, 1);
   const rest = Math.min(startPage, count - 1);
 
   const [hovering, setHovering] = useState(false);
   const [touch, setTouch] = useState(false);
-  const [state, setState] = useState<{ index: number; prev: number | null }>({ index: rest, prev: null });
-  const [mounted, setMounted] = useState<Set<number>>(() => new Set([rest]));
+  // Other pages exist only as live renders; January has an optimised image. Load on that, so the first paint
+  // never waits for the renderer, and turn to the chosen page once the visitor engages.
+  const initial = hasPreviewImage ? 1 : rest;
+  const [state, setState] = useState<{ index: number; prev: number | null }>({ index: initial, prev: null });
+  const [mounted, setMounted] = useState<Set<number>>(() => new Set([initial]));
   const started = useRef(false);
 
   useEffect(() => {
@@ -120,7 +129,7 @@ export function useFlipPlayer(ref: RefObject<HTMLElement | null>, slug: string, 
     };
   }, [ref]);
 
-  const playing = count > 1 && (hovering || (!reduce && (mode === 'auto' ? visible : touch && centred)));
+  const playing = count > 1 && engaged && (hovering || (!reduce && (mode === 'auto' ? visible : touch && centred)));
   const pace = hovering ? hoverInterval : interval;
 
   useEffect(() => {
@@ -159,7 +168,7 @@ export function useFlipPlayer(ref: RefObject<HTMLElement | null>, slug: string, 
  * The stack of pages: the page on show, and the one leaving, which lifts up over the binding while a
  * soft shadow clears off the page beneath it. Page 0's box sets the height so the frame never jumps.
  */
-export function FlipStack({ template, player, className }: { template: FlipTemplate; player: FlipPlayer; className?: string }) {
+export function FlipStack({ template, player, className, priority = false, sizes }: { template: FlipTemplate; player: FlipPlayer; className?: string; priority?: boolean; sizes?: string }) {
   const { index, prev, count, animate, mounted } = player;
   const aspect = FORMAT_ASPECT[template.format_code] ?? 1.414;
   return (
@@ -167,6 +176,8 @@ export function FlipStack({ template, player, className }: { template: FlipTempl
       {Array.from({ length: count }, (_, i) => {
         const current = i === index;
         const leaving = animate && prev !== null && i === prev && prev !== index;
+        // Only layers that hold a drawn page exist (cards in long grids would otherwise carry 13 empty layers each).
+        if (!current && !leaving && !mounted.has(i)) return null;
         return (
           <div
             key={i}
@@ -178,7 +189,7 @@ export function FlipStack({ template, player, className }: { template: FlipTempl
             )}
             style={leaving ? { animation: `page-turn ${TURN_MS}ms cubic-bezier(0.55,0.06,0.25,1) forwards` } : undefined}
           >
-            {(mounted.has(i) || current) && <TemplatePreview template={template as TemplateSummary} pageIndex={i} className="rounded-none" />}
+            {(mounted.has(i) || current) && <TemplatePreview template={template as TemplateSummary} pageIndex={i} className="rounded-none" priority={priority && i === 1} sizes={sizes} />}
             {current && prev !== null && animate && (
               <span
                 key={`shade-${prev}`}
@@ -200,7 +211,7 @@ export function FlipStack({ template, player, className }: { template: FlipTempl
  */
 export function PageFlip({ template, className, label = true, ...options }: FlipOptions & { template: FlipTemplate; className?: string; label?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
-  const player = useFlipPlayer(ref, template.slug, options);
+  const player = useFlipPlayer(ref, template.slug, { ...options, hasPreviewImage: Boolean(template.preview_image_url) });
   const show = label && player.playing;
   return (
     <div ref={ref} className={cn('relative', className)} data-testid="page-flip" data-page={player.index} data-playing={player.playing || undefined}>
@@ -232,7 +243,6 @@ export function TemplateStripCard({ template, tone = 0 }: { template: TemplateSu
   return (
     <Link
       href={`/templates/${template.slug}`}
-      aria-label={`View the ${template.name} design`}
       className={cn('grain group relative flex h-[360px] w-[250px] shrink-0 flex-col overflow-hidden rounded-[22px] sm:h-[400px] sm:w-[280px]', surface)}
     >
       <span className={cn('m-3 inline-flex w-fit items-center gap-2 rounded-full py-1 pl-1 pr-3 text-[12.5px] backdrop-blur-md', dark ? 'bg-white/15 text-white' : 'bg-white/70 text-foreground')}>
@@ -254,7 +264,7 @@ export function TemplateStripCard({ template, tone = 0 }: { template: TemplateSu
 export function TemplateCard({ template, href }: { template: TemplateSummary; href?: string }) {
   const palette = Array.from(new Set(template.palette)).slice(0, 4);
   return (
-    <Link href={href ?? `/templates/${template.slug}`} className="group block" aria-label={`View the ${template.name} design`}>
+    <Link href={href ?? `/templates/${template.slug}`} className="group block">
       <div className="relative rounded-[18px] bg-foreground/[0.04] px-[14%] py-[12%] transition-colors duration-500 group-hover:bg-foreground/[0.07]">
         {template.is_featured && (
           <span className="absolute left-3 top-3 z-10 inline-flex items-center gap-1 rounded-full bg-foreground px-2.5 py-1 text-[11px] font-medium tracking-wide text-background">

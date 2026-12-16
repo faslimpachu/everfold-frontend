@@ -72,6 +72,33 @@ export function breadcrumbJsonLd(items: { name: string; path: string }[]): Recor
   };
 }
 
+/** FAQPage from the questions shown on the page (answers as plain text, exactly as displayed). */
+export function faqPageJsonLd(faqs: { question: string; answer: string }[], path: string): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    '@id': `${absoluteUrl(path)}#faq`,
+    mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.answer } })),
+  };
+}
+
+/** ItemList of the cards a listing page shows (summary-page pattern: each item is a URL on this site). */
+export function itemListJsonLd(name: string, items: { name: string; path: string; image?: string | null }[]): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name,
+    numberOfItems: items.length,
+    itemListElement: items.map((it, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      url: absoluteUrl(it.path),
+      name: it.name,
+      ...(it.image ? { image: absoluteUrl(it.image) } : {}),
+    })),
+  };
+}
+
 /* ------------------------------------------------------------------------------------------------
  * Page metadata
  * ---------------------------------------------------------------------------------------------- */

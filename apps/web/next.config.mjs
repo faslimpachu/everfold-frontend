@@ -39,11 +39,11 @@ const nextConfig = {
   env: { NEXT_PUBLIC_ENVIRONMENT: process.env.NEXT_PUBLIC_ENVIRONMENT || '' },
   distDir: process.env.NEXT_DIST_DIR || '.next',
   poweredByHeader: false,
-  // Dynamic pages stream <title>/<meta>/<link rel=canonical> after the shell for ordinary browsers. Crawlers listed
-  // here get them blocking, inside <head>, in the raw HTML (Google only honours rel=canonical in <head>).
-  // Next's defaults are kept; Googlebot, Bing and AI search crawlers are added.
-  htmlLimitedBots:
-    /Googlebot|Google-InspectionTool|Storebot-Google|GoogleOther|[\w-]+-Google|Google-[\w-]+|Chrome-Lighthouse|bingbot|BingPreview|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|TelegramBot|Pinterest|SkypeUriPreview|Yeti|googleweblight|GPTBot|OAI-SearchBot|ChatGPT-User|PerplexityBot|ClaudeBot|Claude-SearchBot|CCBot/i,
+  // Dynamic pages would otherwise stream <title>/<meta>/<link rel=canonical> after the shell to clients that aren't
+  // on Next's bot list. Crawlers that aren't recognised (and audit tools such as Lighthouse 13, whose user agent no
+  // longer says "Lighthouse") would then find no description or canonical in <head>, where Google honours them.
+  // Metadata reuses the page's own cached API calls, so rendering it blocking for everyone costs almost nothing.
+  htmlLimitedBots: /.*/,
   output: process.env.NEXT_OUTPUT === 'standalone' ? 'standalone' : undefined,
   transpilePackages: ['@cal/design-core'],
   // Requests proxied to the API (rewrites below) are cut at 10 MB by default; design imports allow up to 60 MB.

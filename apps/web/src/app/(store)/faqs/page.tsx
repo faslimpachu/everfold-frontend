@@ -2,7 +2,7 @@ import { Plus } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Breadcrumbs, JsonLd, PageIntro } from '@/features/storefront/components';
-import { breadcrumbJsonLd, pageMetadata } from '@/lib/seo';
+import { breadcrumbJsonLd, faqPageJsonLd, pageMetadata } from '@/lib/seo';
 import { serverApi } from '@/lib/server-api';
 
 export const revalidate = 300;
@@ -73,6 +73,7 @@ export default async function FaqsPage() {
         </div>
       </div>
       <JsonLd data={breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'FAQs', path: '/faqs' }])} />
+      {faqs.length > 0 && <JsonLd data={faqPageJsonLd(faqs, '/faqs')} />}
     </div>
   );
 }

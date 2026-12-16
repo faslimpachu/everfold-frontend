@@ -38,7 +38,7 @@ export default async function AboutPage() {
       </div>
 
       {/* Opening */}
-      <header className="container grid gap-12 pb-16 pt-8 md:grid-cols-[1.2fr_1fr] md:items-center md:pb-24 md:pt-14">
+      <header className="container grid grid-cols-[minmax(0,1fr)] gap-12 pb-16 pt-8 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:items-center md:pb-24 md:pt-14">
         <div className="space-y-6">
           <p className="eyebrow">About Everfold</p>
           <h1 className="display-xl text-balance">Life, beautifully unfolded.</h1>

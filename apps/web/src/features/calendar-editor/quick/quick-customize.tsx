@@ -10,7 +10,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/form-controls';
-import { ErrorState, Spinner } from '@/components/ui/misc';
+import { ErrorState } from '@/components/ui/misc';
 import { api, errorMessage } from '@/lib/api';
 import { FormatCardBody, formatCardClass, ORIENTATION_COPY } from '@/features/storefront/format-card';
 import { cn, formatINR } from '@/lib/utils';
@@ -21,6 +21,7 @@ import { EventEditor } from '../components/design-panels';
 import { useUploads } from '../hooks/use-uploads';
 import { TemplatePicker } from './template-picker';
 import { GuidedTour, TourRoadmap, useTour, type TourStep } from '@/features/onboarding/guided-tour';
+import { CreateShell } from './create-shell';
 
 const STEPS = ['Calendar', 'Template', 'Photos', 'Name', 'Dates'] as const;
 const STORE_KEY = 'quick-customize';
@@ -196,13 +197,13 @@ export function QuickCustomize() {
     }
   };
 
-  if (!hydrated) return <div className="grid min-h-[50dvh] place-items-center"><Spinner /></div>;
+  if (!hydrated) return <CreateShell />;
 
   return (
-    <div className={cn('container pb-36 pt-6 md:pt-10', step === 1 ? 'max-w-6xl' : 'max-w-3xl')}>
+    <div className={cn('container min-h-[85dvh] pb-36 pt-6 md:pt-10', step === 1 ? 'max-w-6xl' : 'max-w-3xl')}>
       <GuidedTour tourKey="create-wizard-v1" steps={tourSteps} open={tour.open} onClose={tour.close} />
       <div className="mb-2 flex justify-end">
-        <button type="button" onClick={tour.start} className="text-[12px] font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline" data-testid="wizard-tour-replay">
+        <button type="button" onClick={tour.start} className="-my-2 inline-flex min-h-11 items-center px-1 text-[12px] font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline" data-testid="wizard-tour-replay">
           How this works
         </button>
       </div>

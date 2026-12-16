@@ -91,7 +91,7 @@ export function MakeItYoursBand({ lang = 'en', priceFrom }: { lang?: Lang; price
           <Link href="/templates" className="inline-flex h-12 items-center gap-2 rounded-full bg-white pl-6 pr-5 text-[15px] font-medium text-foreground hover:bg-white/90">
             {en ? 'Browse calendar designs' : 'ഡിസൈനുകൾ കാണാം'} <ArrowUpRight className="size-4" aria-hidden />
           </Link>
-          <Link href="/products" className="text-[14px] text-white/75 underline underline-offset-4 hover:text-white">
+          <Link href="/products" className="inline-flex min-h-11 items-center text-[14px] text-white/75 underline underline-offset-4 hover:text-white">
             {en ? `Personalised desk calendars${priceFrom ? ` from ₹${Number(priceFrom).toLocaleString('en-IN')}` : ''}` : 'വ്യക്തിഗത ഡെസ്ക് കലണ്ടറുകൾ'}
           </Link>
         </div>

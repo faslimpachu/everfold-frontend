@@ -6,14 +6,14 @@ import { EmptyState } from '@/components/ui/misc';
 import { TrackEvent } from '@/components/analytics';
 import { pageMetadata } from '@/lib/seo';
 import { SITE_URL, serverApi } from '@/lib/server-api';
-import { formatINR } from '@/lib/utils';
+import { formatINR, skipOptimise } from '@/lib/utils';
 import type { Banner, Category, Paginated, ProductSummary, SiteSettings, TemplateSummary } from '@/types/api';
 
 /** Category banner image (Admin → Catalogue → Categories → Image), shown under the listing intro. */
 export function CategoryImage({ url, alt }: { url: string; alt: string }) {
   return (
     <div className="relative mb-8 aspect-[16/7] overflow-hidden rounded-[14px] bg-secondary md:mb-10 md:aspect-[16/5]">
-      <Image src={url} alt={alt} fill priority sizes="100vw" className="object-cover" unoptimized />
+      <Image src={url} alt={alt} fill priority sizes="100vw" className="object-cover" unoptimized={skipOptimise(url)} />
     </div>
   );
 }

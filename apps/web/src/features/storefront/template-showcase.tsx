@@ -4,7 +4,7 @@ import {
   DEFAULT_HOLIDAY_OPTIONS,
   type DesignDocument,
   type PersonalEvent,
-} from "@cal/design-core";
+} from "@cal/design-core/document-types";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
@@ -370,6 +370,7 @@ export function TemplateCustomizePanel({
       {product && (
         <Link
           href={`/create?product=${product.slug}&variant=${product.variant_id}&template=${template.slug}`}
+          prefetch={false}
           data-testid="customize-design-cta"
           className="group flex h-[54px] items-center gap-3 rounded-full bg-primary pl-6 pr-1.5 text-[15px] font-medium text-primary-foreground transition-colors hover:bg-primary/85"
         >

@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
-import { FORMATS } from '@cal/design-core';
+import { FORMATS } from '@cal/design-core/formats';
 import { cn } from '@/lib/utils';
 import type { TemplateSummary } from '@/types/api';
 import { FlipStack, pageLabel, TemplatePreview, useFlipPlayer, type FlipOptions } from './template-card';
@@ -71,13 +71,15 @@ export function DeskFlipbook({
   interval = 2700,
   hoverInterval = 1100,
   delay,
-}: FlipOptions & { template: PreviewTemplate; className?: string; stand?: 'kraft' | 'wood'; indicator?: boolean }) {
+  priority = false,
+  sizes,
+}: FlipOptions & { template: PreviewTemplate; className?: string; stand?: 'kraft' | 'wood'; indicator?: boolean; priority?: boolean; sizes?: string }) {
   const ref = useRef<HTMLDivElement>(null);
-  const player = useFlipPlayer(ref, template.slug, { mode, startPage, interval, hoverInterval, delay });
+  const player = useFlipPlayer(ref, template.slug, { mode, startPage, interval, hoverInterval, delay, hasPreviewImage: Boolean(template.preview_image_url) });
   const { index, count, playing, pace } = player;
   return (
     <div ref={ref} className={className} data-testid="desk-flipbook" data-page={index} data-playing={playing || undefined}>
-      <DeskMockup template={template} stand={stand} className="w-full" page={<FlipStack template={template} player={player} />} />
+      <DeskMockup template={template} stand={stand} className="w-full" page={<FlipStack template={template} player={player} priority={priority} sizes={sizes} />} />
       {indicator && (
         <div className="mx-auto mt-4 w-[min(260px,86%)]" aria-hidden>
           <div className="flex items-baseline justify-between text-[12px] font-medium">

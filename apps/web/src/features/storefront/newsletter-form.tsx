@@ -36,8 +36,8 @@ export function NewsletterForm({ compact = false }: { compact?: boolean }) {
           Join
         </Button>
       </div>
-      <label className="flex items-start gap-2 text-xs text-muted-foreground">
-        <input type="checkbox" className="mt-0.5 size-4" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+      <label className="flex min-h-11 cursor-pointer items-start gap-2.5 py-1 text-xs text-muted-foreground">
+        <input type="checkbox" className="mt-0.5 size-5 shrink-0" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
         I agree to receive new templates and offers by email. Unsubscribe anytime.
       </label>
     </form>

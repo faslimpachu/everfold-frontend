@@ -1,6 +1,5 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ArrowUpRight, Menu, ShoppingBag, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -15,6 +14,7 @@ import {
   headerNavigation,
   isActive,
   isExternal,
+  prefetchFor,
 } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import type { SiteSettings } from "@/types/api";
@@ -51,12 +51,9 @@ export function BrandMark({
   );
 }
 
-const EASE = [0.22, 1, 0.36, 1] as const;
-
 export function SiteHeader({ site }: { site: SiteSettings | null }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  const reduce = useReducedMotion();
   const { data: cart } = useCart();
   const { data: me } = useMe();
   const count = cart?.quote.item_count ?? 0;
@@ -64,7 +61,7 @@ export function SiteHeader({ site }: { site: SiteSettings | null }) {
   const nav = headerNavigation(site);
   const cta = headerCta(site);
   const iconBtn =
-    "relative grid size-10 place-items-center rounded-full text-foreground/75 transition-colors hover:bg-secondary hover:text-foreground";
+    "relative grid size-11 shrink-0 place-items-center rounded-full text-foreground/75 transition-colors hover:bg-secondary hover:text-foreground";
 
   return (
     <>
@@ -86,7 +83,7 @@ export function SiteHeader({ site }: { site: SiteSettings | null }) {
           >
             <Menu className="size-5" />
           </button>
-          <BrandMark site={site} className="lg:min-w-[180px]" />
+          <BrandMark site={site} className="min-w-0 lg:min-w-[180px]" />
           <nav
             className="hidden flex-1 items-center justify-center gap-1 lg:flex"
             aria-label="Main"
@@ -110,14 +107,9 @@ export function SiteHeader({ site }: { site: SiteSettings | null }) {
                 >
                   {item.label}
                   {active && (
-                    <motion.span
-                      layoutId="nav-active"
+                    <span
+                      aria-hidden
                       className="absolute inset-0 -z-10 rounded-full border border-foreground/20"
-                      transition={
-                        reduce
-                          ? { duration: 0 }
-                          : { duration: 0.35, ease: EASE }
-                      }
                     />
                   )}
                 </Link>
@@ -146,8 +138,8 @@ export function SiteHeader({ site }: { site: SiteSettings | null }) {
               )}
             </Link>
             </>)}
-            <Button asChild size="sm" className="group ml-1.5 h-10 gap-2.5 pl-4 pr-1 sm:ml-2">
-              <Link href={cta.href}>
+            <Button asChild size="sm" className="group ml-1.5 h-11 shrink-0 gap-2.5 pl-4 pr-1.5 sm:ml-2">
+              <Link href={cta.href} prefetch={prefetchFor(cta.href)}>
                 <span className="hidden xl:inline">{cta.label}</span>
                 <span className="xl:hidden">Create</span>
                 <span className="grid size-8 place-items-center rounded-full bg-accent text-foreground transition-transform duration-300 group-hover:rotate-45">
@@ -210,7 +202,7 @@ export function SiteHeader({ site }: { site: SiteSettings | null }) {
               </Link>
             </div>
             <Button asChild size="lg" className="mx-3 mt-6">
-              <Link href={cta.href} onClick={() => setOpen(false)}>
+              <Link href={cta.href} prefetch={prefetchFor(cta.href)} onClick={() => setOpen(false)}>
                 {cta.label} <ArrowRight />
               </Link>
             </Button>

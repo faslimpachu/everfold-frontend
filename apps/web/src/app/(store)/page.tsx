@@ -4,15 +4,17 @@ import Link from 'next/link';
 import { Reveal } from '@/components/motion/reveal';
 import { Button } from '@/components/ui/button';
 import { FactRow, NumberedSteps, ProductCard, PromoBanners, SectionHeading, Stars, TextLink } from '@/features/storefront/components';
+import { FreeToDesign, storeFacts } from '@/features/storefront/marketing';
 import { NewsletterForm } from '@/features/storefront/newsletter-form';
 import { PageFlip, TemplatePreview, TemplateStripCard } from '@/features/storefront/template-card';
 import { DeskFlipbook } from '@/features/storefront/desk-mockup';
 import { serverApi } from '@/lib/server-api';
-import { cn, formatINR } from '@/lib/utils';
+import { cn, formatINR, templateSummary } from '@/lib/utils';
 import { JsonLd } from '@/features/storefront/components';
 import { organizationJsonLd, websiteJsonLd } from '@/lib/seo';
 import type { Metadata } from 'next';
 import type { Category, HomeData, ProductSummary, SiteSettings, TemplateSummary } from '@/types/api';
+import { prefetchFor } from '@/lib/navigation';
 
 export const revalidate = 60;
 
@@ -26,6 +28,7 @@ function PrimaryCta({ href, children, light = false, className }: { href: string
   return (
     <Link
       href={href}
+      prefetch={prefetchFor(href)}
       className={cn(
         'group inline-flex h-12 items-center justify-center gap-3 rounded-full pl-6 pr-1.5 text-[15px] font-medium tracking-[-0.01em] transition-colors',
         light ? 'bg-white text-foreground hover:bg-white/90' : 'bg-foreground text-white hover:bg-foreground/85',
@@ -103,7 +106,6 @@ function MostLoved({ s, templates }: { s: Section; templates: TemplateSummary[] 
                 <li key={t.slug}>
                   <Link
                     href={`/templates/${t.slug}`}
-                    aria-label={`View the ${t.name} design`}
                     className="group flex h-full flex-col rounded-[22px] bg-white p-3 shadow-[0_24px_48px_-28px_rgb(80_50_0/0.45)] transition-transform duration-300 hover:-translate-y-1 sm:p-4"
                   >
                     <div className="relative flex h-[260px] items-center justify-center rounded-[16px] bg-[#f6f3ee] sm:h-[300px]">
@@ -162,7 +164,7 @@ function HeroStage({ landscape, portrait, more, total }: { landscape?: TemplateS
             aria-label={`View the ${landscape.name} design`}
             className="group absolute bottom-[17%] left-[5%] w-[64%] transition-transform duration-500 ease-out hover:-translate-y-2"
           >
-            <DeskFlipbook template={landscape} indicator={false} className="w-full" />
+            <DeskFlipbook template={landscape} indicator={false} className="w-full" priority sizes="(min-width: 1024px) 30vw, 60vw" />
           </Link>
         )}
         {portrait && (
@@ -171,7 +173,7 @@ function HeroStage({ landscape, portrait, more, total }: { landscape?: TemplateS
             aria-label={`View the ${portrait.name} design`}
             className="group absolute bottom-[12%] right-[6%] z-10 w-[34%] transition-transform duration-500 ease-out hover:-translate-y-2"
           >
-            <DeskFlipbook template={portrait} indicator={false} delay={1350} className="w-full" stand="wood" />
+            <DeskFlipbook template={portrait} indicator={false} delay={1350} className="w-full" stand="wood" sizes="(min-width: 1024px) 16vw, 34vw" />
           </Link>
         )}
 
@@ -216,7 +218,7 @@ function HeroStage({ landscape, portrait, more, total }: { landscape?: TemplateS
           <p className="min-w-0 flex-1 truncate text-[13px] text-muted-foreground">
             {total > 0 ? `${total} designs, each editable` : 'More designs to choose from'}
           </p>
-          <Link href="/templates" className="inline-flex shrink-0 items-center gap-1 text-[13px] font-medium text-foreground hover:text-accent">
+          <Link href="/templates" className="-my-3 inline-flex min-h-11 shrink-0 items-center gap-1 text-[13px] font-medium text-foreground hover:text-accent">
             Browse <ArrowUpRight className="size-3.5" aria-hidden />
           </Link>
         </div>
@@ -271,7 +273,7 @@ function Hero({
                 <span className="text-[13px] text-muted-foreground">From</span>
                 <span className="text-[2rem] font-medium leading-none tracking-[-0.04em] tabular-nums">{formatINR(String(price.price))}</span>
                 {price.was > 0 && <span className="text-[15px] text-muted-foreground line-through tabular-nums">{formatINR(String(price.was))}</span>}
-                {price.save > 0 && <span className="rounded-full bg-accent/12 px-2.5 py-1 text-[12px] font-medium text-accent">Save {price.save}%</span>}
+                {price.save > 0 && <span className="rounded-full bg-accent/12 px-2.5 py-1 text-[12px] font-medium text-[#a32a00]">Save {price.save}%</span>}
                 <span className="basis-full text-[12.5px] text-muted-foreground">Per calendar, GST included</span>
               </div>
             )}
@@ -280,7 +282,7 @@ function Hero({
               {s.cta_label && <PrimaryCta href={s.cta_href || '/create'}>{s.cta_label}</PrimaryCta>}
               {s.secondary_cta_label && (
                 <Button asChild size="lg" variant="ghost" className="bg-white px-6 hover:bg-white/70">
-                  <Link href={s.secondary_cta_href || '/products'}>{s.secondary_cta_label}</Link>
+                  <Link href={s.secondary_cta_href || '/products'} prefetch={prefetchFor(s.secondary_cta_href)}>{s.secondary_cta_label}</Link>
                 </Button>
               )}
             </div>
@@ -384,7 +386,6 @@ function StorySplit({ s, image, template, flip = false, surface }: { s: Section;
               // A real template standing on a desk (no stock photo), linking to its design page
               <Link
                 href={`/templates/${template.slug}`}
-                aria-label={`View the ${template.name} design`}
                 className="group w-[66%] max-w-[400px] py-10 transition-transform duration-500 ease-out hover:-translate-y-2"
                 data-testid="story-template"
               >
@@ -473,7 +474,7 @@ function ShowcaseBento({ s, image }: { s: Section; image?: string }) {
 }
 
 export default async function HomePage() {
-  const [home, allTemplates, site] = await Promise.all([serverApi<HomeData>('/cms/home/'), serverApi<TemplateSummary[]>('/templates/', 300), serverApi<SiteSettings>('/site/', 300)]);
+  const [home, allTemplates, site, storeFactsData] = await Promise.all([serverApi<HomeData>('/cms/home/'), serverApi<TemplateSummary[]>('/templates/', 300), serverApi<SiteSettings>('/site/', 300), storeFacts()]);
   if (!home) {
     return (
       <div className="container py-24 text-center">
@@ -492,12 +493,13 @@ export default async function HomePage() {
   // Signature designs at the centre of the hero (admin: hero section data "feature_templates": [slugs]).
   const heroSection = home.sections.find((x) => x.section_type === 'hero');
   const featureSlugs = (heroSection?.data.feature_templates as string[] | undefined) ?? HERO_FEATURE_SLUGS;
-  const heroFeatured = (await Promise.all(featureSlugs.map((slug) => serverApi<TemplateSummary>(`/templates/${slug}/`)))).filter((x): x is TemplateSummary => Boolean(x));
+  const heroFeatured = (await Promise.all(featureSlugs.map((slug) => serverApi<TemplateSummary>(`/templates/${slug}/`)))).filter((x): x is TemplateSummary => Boolean(x)).map(templateSummary);
   const lovedSection = home.sections.find((x) => x.section_type === 'bestsellers');
   const lovedSlugs = (lovedSection?.data.templates as string[] | undefined) ?? MOST_LOVED_SLUGS;
   const corporateSlug = (home.sections.find((x) => x.section_type === 'corporate')?.data.template as string | undefined) ?? 'corporate-clean-desk';
-  const corporateTemplate = await serverApi<TemplateSummary>(`/templates/${corporateSlug}/`);
-  const mostLoved = (await Promise.all(lovedSlugs.map((slug) => serverApi<TemplateSummary>(`/templates/${slug}/`)))).filter((x): x is TemplateSummary => Boolean(x));
+  const corporateFull = await serverApi<TemplateSummary>(`/templates/${corporateSlug}/`);
+  const corporateTemplate = corporateFull ? templateSummary(corporateFull) : null;
+  const mostLoved = (await Promise.all(lovedSlugs.map((slug) => serverApi<TemplateSummary>(`/templates/${slug}/`)))).filter((x): x is TemplateSummary => Boolean(x)).map(templateSummary);
 
   const render = (s: Section) => {
     switch (s.section_type) {
@@ -537,7 +539,7 @@ export default async function HomePage() {
               <div className="group relative overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_6%,black_94%,transparent)]">
                 <ul className="flex w-max animate-marquee gap-4 group-hover:[animation-play-state:paused] motion-reduce:animate-none">
                   {[...strip, ...strip].map((t, i) => (
-                    <li key={`${t.id}-${i}`} aria-hidden={i >= strip.length || undefined}>
+                    <li key={`${t.id}-${i}`} aria-hidden={i >= strip.length || undefined} inert={i >= strip.length || undefined}>
                       <TemplateStripCard template={t} tone={i} />
                     </li>
                   ))}
@@ -661,7 +663,7 @@ export default async function HomePage() {
                     )}
                     {s.secondary_cta_label && (
                       <Button asChild size="lg" variant="glass" className="px-6">
-                        <Link href={s.secondary_cta_href}>{s.secondary_cta_label}</Link>
+                        <Link href={s.secondary_cta_href} prefetch={prefetchFor(s.secondary_cta_href)}>{s.secondary_cta_label}</Link>
                       </Button>
                     )}
                   </div>
@@ -675,9 +677,15 @@ export default async function HomePage() {
     }
   };
 
+  // "Free to design" sits before the closing sections (FAQs / newsletter / final call to action), or last.
+  const closing = home.sections.findIndex((x) => ['faqs', 'newsletter', 'final_cta'].includes(x.section_type));
+  const freeAt = closing === -1 ? home.sections.length : closing;
+  const free = <FreeToDesign key="free-to-design" facts={storeFactsData} />;
   return (
     <>
-      {home.sections.map(render)}
+      {home.sections.slice(0, freeAt).map(render)}
+      {free}
+      {home.sections.slice(freeAt).map(render)}
       <JsonLd data={organizationJsonLd(site)} />
       <JsonLd data={websiteJsonLd(site)} />
     </>

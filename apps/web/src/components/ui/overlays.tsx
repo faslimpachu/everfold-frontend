@@ -34,7 +34,7 @@ export function Dialog({
           <DialogPrimitive.Title className="pr-8 text-xl font-medium tracking-[-0.03em]">{title}</DialogPrimitive.Title>
           {description ? <DialogPrimitive.Description className="mt-1 text-sm text-muted-foreground">{description}</DialogPrimitive.Description> : null}
           <div className="mt-4">{children}</div>
-          <DialogPrimitive.Close className="absolute right-3 top-3 grid size-10 place-items-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground" aria-label="Close">
+          <DialogPrimitive.Close className="absolute right-2 top-2 grid size-11 place-items-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground" aria-label="Close">
             <X className="size-5" />
           </DialogPrimitive.Close>
         </DialogPrimitive.Content>
@@ -70,7 +70,7 @@ export function BottomSheet({
             </Drawer.Close>
           </div>
           <Drawer.Description className="sr-only">{title} options</Drawer.Description>
-          <div className="safe-bottom overflow-y-auto overscroll-contain px-4 pb-4">{children}</div>
+          <div className="safe-bottom overflow-y-auto overscroll-contain px-4">{children}</div>
         </Drawer.Content>
       </Drawer.Portal>
     </Drawer.Root>

@@ -37,3 +37,15 @@ export function randomKey(length = 32): string {
   crypto.getRandomValues(bytes);
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
+
+/** next/image can't optimise vector or animated uploads; everything else goes through the AVIF/WebP optimiser. */
+export const skipOptimise = (url: string) => /\.(svg|gif)(\?|$)/i.test(url);
+
+/**
+ * A template's summary fields only. `/templates/<slug>/` also returns the whole design document, which client
+ * cards never need (they fetch it on demand) and which would otherwise be serialised into every page's payload.
+ */
+export function templateSummary<T extends { id: number; name: string; slug: string; format_code: string }>(t: T) {
+  const { document: _document, version: _version, ...rest } = t as T & { document?: unknown; version?: unknown };
+  return rest as Omit<T, 'document' | 'version'>;
+}

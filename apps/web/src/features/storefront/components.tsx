@@ -5,6 +5,7 @@ import { cn, formatINR } from '@/lib/utils';
 import type { Banner, ProductSummary } from '@/types/api';
 import { DeskFlipbook } from './desk-mockup';
 import type { Orientation } from './orientation-filter';
+import { prefetchFor } from '@/lib/navigation';
 
 export function Price({ value, compareAt, from = false, className }: { value: string | null; compareAt?: string | null; from?: boolean; className?: string }) {
   if (!value) return <span className={cn('text-sm text-muted-foreground', className)}>Price on request</span>;
@@ -107,6 +108,7 @@ export function TextLink({ href, children, dark = false }: { href: string; child
   return (
     <Link
       href={href}
+      prefetch={prefetchFor(href)}
       className={cn(
         'group inline-flex h-11 w-fit shrink-0 items-center gap-1.5 rounded-full border pl-5 pr-4 text-[14px] transition-colors',
         dark ? 'border-white/25 text-white hover:border-white/60' : 'border-foreground/15 text-foreground hover:border-foreground/50',
@@ -136,7 +138,7 @@ export function Breadcrumbs({ items }: { items: { href?: string; label: string }
           <li key={i} className="flex items-center gap-1">
             {i > 0 && <ChevronRight className="size-3.5 opacity-50" aria-hidden />}
             {item.href ? (
-              <Link href={item.href} className="rounded-md px-1.5 py-0.5 transition-colors hover:text-foreground">
+              <Link href={item.href} className="-my-3 inline-flex min-h-11 items-center rounded-md px-1.5 transition-colors hover:text-foreground">
                 {item.label}
               </Link>
             ) : (
@@ -185,7 +187,7 @@ export function NumberedSteps({ steps }: { steps: { title: string; body: string 
     <ol className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
       {steps.map((s, i) => (
         <li key={s.title} className="border-t border-foreground/15 pt-6">
-          <span className="block text-[3.25rem] font-light leading-none tracking-[-0.05em] text-foreground/25 tabular-nums" aria-hidden>
+          <span className="block text-[3.25rem] font-light leading-none tracking-[-0.05em] text-foreground/55 tabular-nums" aria-hidden>
             {String(i + 1).padStart(2, '0')}
           </span>
           <h3 className="mt-8 text-[18px] font-medium tracking-[-0.02em]">{s.title}</h3>
@@ -199,7 +201,7 @@ export function NumberedSteps({ steps }: { steps: { title: string; body: string 
 /** Page opener: pill tag + big title left, lead + optional facts right. */
 export function PageIntro({ eyebrow, title, description, aside }: { eyebrow?: string; title: string; description?: string | null; aside?: React.ReactNode }) {
   return (
-    <header className="grid gap-8 pb-10 pt-8 md:grid-cols-[1.25fr_1fr] md:items-end md:gap-12 md:pb-14 md:pt-14">
+    <header className="grid grid-cols-[minmax(0,1fr)] gap-8 pb-10 pt-8 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] md:items-end md:gap-12 md:pb-14 md:pt-14">
       <div className="space-y-5">
         {eyebrow && <p className="eyebrow">{eyebrow}</p>}
         <h1 className="display-xl text-balance">{title}</h1>

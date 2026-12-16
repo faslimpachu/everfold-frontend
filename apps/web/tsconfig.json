@@ -41,9 +41,10 @@
     ".next-prod-new/types/**/*.ts",
     ".next-prod/types/**/*.ts",
     ".next-seo/types/**/*.ts",
+    ".next-seo2/types/**/*.ts",
     ".next/types/**/*.ts",
     "next-env.d.ts",
-    ".next-seo2/types/**/*.ts"
+    ".next-lh/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",
