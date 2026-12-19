@@ -79,6 +79,7 @@ export default function CheckoutPage() {
   };
   const site = useQuery({ queryKey: ['site'], queryFn: () => api<SiteSettings>('/site/') });
   const waRequired = site.data?.whatsapp_updates_required ?? false;
+  const waOn = (site.data?.notification_channels ?? []).includes('whatsapp');
   const emailOn = site.data ? (site.data.notification_channels ?? ['email']).includes('email') : true;
   const addresses = useQuery({ queryKey: ['addresses'], queryFn: () => api<Address[]>('/addresses/'), enabled: Boolean(me.data) });
   const cart = useQuery({
@@ -118,7 +119,7 @@ export default function CheckoutPage() {
       customer_name: form.getValues('customer_name') || me.data.full_name,
       email: form.getValues('email') || me.data.email,
       phone: form.getValues('phone') || nationalMobile(me.data.phone),
-      // Signed in with a WhatsApp code, so updates go there unless the customer has said no before.
+      // On unless the customer has said no before.
       whatsapp_opt_in: me.data.whatsapp_opt_in_decided ? me.data.whatsapp_opt_in : true,
       ...(def && !form.getValues('line1')
         ? { full_name: def.full_name, address_phone: nationalMobile(def.phone), line1: def.line1, line2: def.line2, landmark: def.landmark, city: def.city, state: def.state, pincode: def.pincode }
@@ -155,7 +156,7 @@ export default function CheckoutPage() {
           customer_name: v.customer_name,
           email: v.email,
           phone: v.phone,
-          whatsapp_opt_in: v.whatsapp_opt_in,
+          whatsapp_opt_in: waOn && v.whatsapp_opt_in, // never recorded as a yes when it wasn't asked
           delivery_instructions: v.delivery_instructions ?? '',
           accept_terms: v.accept_terms,
           accept_rights: v.accept_rights,
@@ -300,10 +301,10 @@ export default function CheckoutPage() {
             ) : (
               <>
                 <p className="text-sm text-muted-foreground">Order confirmations and updates are always sent by email.</p>
-                <Checkbox id="whatsapp_opt_in" checked={watch('whatsapp_opt_in')} onChange={(v) => setValue('whatsapp_opt_in', v)}>
+                {waOn && <Checkbox id="whatsapp_opt_in" checked={watch('whatsapp_opt_in')} onChange={(v) => setValue('whatsapp_opt_in', v)}>
                   Also send order updates from Everfold on WhatsApp{me.data?.phone ? ` to ${formatIndianMobile(me.data.phone)}, the number you signed in with` : ''}. You can turn this off
                   anytime in your account.
-                </Checkbox>
+                </Checkbox>}
               </>
             )}
             <Checkbox id="accept_rights" checked={Boolean(watch('accept_rights'))} onChange={(v) => setValue('accept_rights', v as true, { shouldValidate: true })}>

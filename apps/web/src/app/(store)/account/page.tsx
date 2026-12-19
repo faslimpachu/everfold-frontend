@@ -45,6 +45,7 @@ export default function ProfilePage() {
   const sessions = useQuery({ queryKey: ['sessions'], queryFn: () => api<Session[]>('/auth/sessions/') });
   const site = useQuery({ queryKey: ['site'], queryFn: () => api<SiteSettings>('/site/') });
   const waOnly = site.data?.whatsapp_updates_required ?? false;
+  const waOn = (site.data?.notification_channels ?? []).includes('whatsapp');
   const revoke = async (id?: number) => {
     try {
       await api(id ? `/auth/sessions/${id}/revoke/` : '/auth/sessions/revoke-all/', { method: 'POST' });
@@ -63,7 +64,7 @@ export default function ProfilePage() {
         save.mutate();
       }}
     >
-      <AccountSection title="Details" description="Used on your orders and confirmation emails. Your mobile number is your login and can't be changed here.">
+      <AccountSection title="Details" description={`Used on your orders and confirmation emails. ${me.data?.phone ? "Your mobile number is your login and can't be changed here." : "Changing the email here doesn't change the Google account you sign in with."}`}>
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label="Name" htmlFor="p-name">
             <Input id="p-name" value={form.full_name} maxLength={120} autoComplete="name" onChange={(e) => setForm({ ...form, full_name: e.target.value })} />
@@ -76,10 +77,10 @@ export default function ProfilePage() {
 
       <AccountSection
         title="Notifications"
-        description={waOnly ? `Login codes and order updates are sent on WhatsApp to ${me.data?.phone ?? 'your sign-in number'}.` : 'Order confirmations and updates are always emailed.'}
+        description={waOnly ? `Order updates are sent on WhatsApp to ${me.data?.phone ?? 'the mobile number on your order'}.` : 'Order confirmations and updates are always emailed.'}
       >
         <div className="space-y-1">
-          {!waOnly && (
+          {!waOnly && waOn && (
             <Checkbox id="p-wa" checked={form.whatsapp_opt_in} onChange={(v) => setForm({ ...form, whatsapp_opt_in: v })}>
               Also send order updates on WhatsApp
             </Checkbox>

@@ -77,7 +77,7 @@ export default async function HowItWorksPage() {
     },
     {
       title: 'Preview, then order',
-      body: `See all ${facts.pages} pages exactly as they will print. When you are happy, check out with a one-time code on your mobile. We print your calendar to order and send it to your door.`,
+      body: `See all ${facts.pages} pages exactly as they will print. When you are happy, check out in a few taps. We print your calendar to order and send it to your door.`,
       points: ['Full-year preview before you pay', 'Secure checkout', 'Order tracking from print to delivery'],
       visual: d3 ?? d0 ? <DeskFlipbook template={(d3 ?? d0)!} stand="wood" className="w-full max-w-[78%]" /> : null,
     },

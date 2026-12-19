@@ -21,13 +21,13 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('ordering, accounts and tracking are closed everywhere', async ({ page }) => {
-  for (const p of ['/cart', '/checkout', '/login', '/account', '/orders/X1', '/track']) {
+  for (const p of ['/cart', '/checkout', '/account/orders', '/orders/X1', '/track']) {
     await page.goto(p);
     await expect(page, p).toHaveURL(/\/templates$/);
   }
   await page.goto('/');
   const hrefs = await page.locator('a[href]').evaluateAll((as) => as.map((a) => a.getAttribute('href') || ''));
-  const commerce = hrefs.filter((h) => /^\/(cart|checkout|login|account|orders|track)(\/|$|\?)/.test(h));
+  const commerce = hrefs.filter((h) => /^\/(cart|checkout|orders|track)(\/|$|\?)/.test(h));
   expect(commerce).toEqual([]);
   for (const api of ['/api/v1/cart/', '/api/v1/orders/', '/api/v1/track/lookup/']) {
     const r = await page.request.get(api);

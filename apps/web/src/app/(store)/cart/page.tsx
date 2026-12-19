@@ -177,7 +177,7 @@ export default function CartPage() {
               <Lock /> Checkout
             </Link>
           </Button>
-          <p className="text-center text-xs text-muted-foreground">You will confirm your mobile number with a one-time code at checkout.</p>
+          <p className="text-center text-xs text-muted-foreground">You will sign in at checkout. Your designs and bag come with you.</p>
           <Link href="/products" className={`${actionLink} w-full justify-center text-muted-foreground hover:text-foreground`}>
             Continue shopping
           </Link>

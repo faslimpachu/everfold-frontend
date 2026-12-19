@@ -58,7 +58,7 @@ export function isSafeHref(href: unknown): href is string {
 const clean = (links: NavLink[] | undefined): NavLink[] =>
   (links ?? [])
     .filter((l) => l && l.enabled !== false && typeof l.label === 'string' && l.label.trim() && isSafeHref(l.href))
-    // While ordering is off, menu entries pointing at cart/account/tracking pages are hidden, not dead links.
+    // While ordering is off, menu entries pointing at cart/order/tracking pages are hidden, not dead links.
     .filter((l) => COMMERCE_ENABLED || !COMMERCE_PAGES.test(l.href.split(/[?#]/)[0] ?? ''))
     .map((l) => ({ ...l, children: clean(l.children) }));
 

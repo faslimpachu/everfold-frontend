@@ -12,7 +12,7 @@ import { formatDay, formatINR } from '@/lib/utils';
 
 interface Customer {
   id: number;
-  phone: string;
+  phone: string | null;
   email: string;
   full_name: string;
   is_active: boolean;
@@ -73,7 +73,7 @@ export default function AdminCustomers() {
                     {!c.is_active && <Badge variant="destructive">Disabled</Badge>} {c.is_staff && <Badge>Staff</Badge>}
                     <span className="block text-xs text-muted-foreground">{c.email}</span>
                   </td>
-                  <td className="px-3 py-2.5">{c.phone}</td>
+                  <td className="px-3 py-2.5">{c.phone || '—'}</td>
                   <td className="px-3 py-2.5 text-right">{c.order_count}</td>
                   <td className="px-3 py-2.5 text-right">{formatINR(c.total_spent ?? 0)}</td>
                   <td className="px-3 py-2.5 text-xs">{formatDay(c.date_joined)}</td>

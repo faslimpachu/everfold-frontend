@@ -48,6 +48,10 @@ export interface SiteSettings {
   notification_channels?: string[];
   /** True when WhatsApp is the only channel: order updates on WhatsApp are part of ordering. */
   whatsapp_updates_required?: boolean;
+  /** Customer sign-in methods switched on. */
+  login_methods?: ('google' | 'phone')[];
+  /** Public OAuth client ID; empty when Google sign-in is off. */
+  google_client_id?: string;
   photo_retention_note: string;
   announcements: Banner[];
   listing_banners?: Banner[];
@@ -288,7 +292,8 @@ export interface Cart {
 
 export interface Me {
   public_id: string;
-  phone: string;
+  /** Null for customers who signed in with Google. */
+  phone: string | null;
   email: string;
   full_name: string;
   is_staff: boolean;

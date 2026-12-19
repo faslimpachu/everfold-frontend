@@ -14,7 +14,7 @@ import { formatDateTime, formatINR } from '@/lib/utils';
 
 interface Detail {
   id: number;
-  phone: string;
+  phone: string | null;
   email: string;
   full_name: string;
   is_active: boolean;
@@ -47,8 +47,8 @@ export default function AdminCustomerDetail({ params }: { params: Promise<{ id: 
   return (
     <div className="space-y-5">
       <PageHeader
-        title={d.full_name || d.phone}
-        description={`${d.phone} · ${d.email || 'no email'} · ${d.order_count} paid orders · ${formatINR(d.total_spent ?? 0)} spent`}
+        title={d.full_name || d.phone || d.email}
+        description={`${d.phone || 'no phone'} · ${d.email || 'no email'} · ${d.order_count} paid orders · ${formatINR(d.total_spent ?? 0)} spent`}
         actions={
           canManage && (
             <Button variant={d.is_active ? 'destructive' : 'default'} onClick={() => window.confirm(d.is_active ? 'Disable this account and sign it out everywhere?' : 'Re-enable this account?') && patch({ is_active: !d.is_active })}>

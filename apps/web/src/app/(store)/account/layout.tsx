@@ -6,11 +6,12 @@ import { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/misc';
 import { useLogout, useMe } from '@/hooks/use-session';
+import { COMMERCE_ENABLED } from '@/lib/features';
 import { cn } from '@/lib/utils';
 
 const NAV = [
   { href: '/account', label: 'Profile' },
-  { href: '/account/orders', label: 'My orders' },
+  ...(COMMERCE_ENABLED ? [{ href: '/account/orders', label: 'My orders' }] : []),
   { href: '/account/designs', label: 'My designs' },
   { href: '/account/addresses', label: 'Addresses' },
 ];
@@ -28,7 +29,7 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
     <div className="container pb-16 pt-8 md:pb-24 md:pt-12">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
         <div className="space-y-3">
-          <p className="eyebrow">Your account · {me.data.phone}</p>
+          <p className="eyebrow">Your account · {me.data.phone || me.data.email}</p>
           <h1 className="display-lg">Hello{me.data.full_name ? `, ${me.data.full_name.split(' ')[0]}` : ''}</h1>
         </div>
         <div className="flex items-center gap-5">

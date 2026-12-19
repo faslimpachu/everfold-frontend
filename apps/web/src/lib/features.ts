@@ -1,5 +1,5 @@
 /**
- * Launch switches, fixed at build time. Ordering (cart, checkout, customer accounts, tracking) and the guided tour
+ * Launch switches, fixed at build time. Ordering (cart, checkout, orders, tracking) and the guided tour
  * are postponed for the first public launch: production builds leave them off unless the variable says "true".
  * Development and tests keep them on unless the variable says "false".
  */
@@ -13,4 +13,4 @@ export const COMMERCE_ENABLED = flag(process.env.NEXT_PUBLIC_COMMERCE_ENABLED, !
 export const TOUR_ENABLED = flag(process.env.NEXT_PUBLIC_TOUR_ENABLED, !production);
 
 /** Storefront pages that only exist for ordering; redirected home while commerce is off. */
-export const COMMERCE_PAGES = /^\/(cart|checkout|login|account|orders|track)(\/|$)/;
+export const COMMERCE_PAGES = /^\/(cart|checkout|orders|track|account\/orders)(\/|$)/;

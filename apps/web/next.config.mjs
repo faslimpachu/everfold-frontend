@@ -20,14 +20,17 @@ const analytics = Boolean(process.env.NEXT_PUBLIC_GA4_ID);
 const GA_SCRIPT = analytics ? ' https://www.googletagmanager.com' : '';
 const GA_CONNECT = analytics ? ' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com' : '';
 
+// Google sign-in (/login): its script, button frame, stylesheet and token calls.
+const GSI = ' https://accounts.google.com/gsi/';
+
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' ${isDev ? "'unsafe-eval'" : ''} https://checkout.razorpay.com${GA_SCRIPT}`,
-  "style-src 'self' 'unsafe-inline'",
+  `script-src 'self' 'unsafe-inline' ${isDev ? "'unsafe-eval'" : ''} https://checkout.razorpay.com https://accounts.google.com/gsi/client${GA_SCRIPT}`,
+  "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  `connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com${GA_CONNECT}`,
-  'frame-src https://api.razorpay.com https://checkout.razorpay.com',
+  `connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com${GSI}${GA_CONNECT}`,
+  `frame-src https://api.razorpay.com https://checkout.razorpay.com${GSI}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

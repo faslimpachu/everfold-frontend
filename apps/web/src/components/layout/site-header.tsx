@@ -117,7 +117,6 @@ export function SiteHeader({ site }: { site: SiteSettings | null }) {
             })}
           </nav>
           <div className="ml-auto flex items-center justify-end gap-1 lg:ml-0 lg:min-w-[180px]">
-            {COMMERCE_ENABLED && (<>
             <Link
               href={me ? "/account" : "/login"}
               className={cn(iconBtn, "hidden sm:grid")}
@@ -125,6 +124,7 @@ export function SiteHeader({ site }: { site: SiteSettings | null }) {
             >
               <UserRound className="size-[19px]" strokeWidth={1.5} />
             </Link>
+            {COMMERCE_ENABLED && (<>
             <Link
               href="/cart"
               className={iconBtn}
@@ -177,7 +177,6 @@ export function SiteHeader({ site }: { site: SiteSettings | null }) {
               </Link>
             ))}
             <div className="mt-6 grid gap-0.5 px-3 text-[15px] text-muted-foreground">
-              {COMMERCE_ENABLED && (<>
               <Link
                 href={me ? "/account" : "/login"}
                 onClick={() => setOpen(false)}
@@ -185,6 +184,7 @@ export function SiteHeader({ site }: { site: SiteSettings | null }) {
               >
                 {me ? "My account" : "Log in"}
               </Link>
+              {COMMERCE_ENABLED && (<>
               <Link
                 href="/track"
                 onClick={() => setOpen(false)}
