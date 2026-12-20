@@ -26,10 +26,11 @@ export function OrderSummary({ quote, title = 'Order summary', children }: { quo
         </div>
       </dl>
       {quote.coupon_error && <p className="mt-2 text-xs text-destructive">{quote.coupon_error}</p>}
-      <p className="mt-3 text-xs text-muted-foreground">
-        Prices include GST.
-        {quote.shipping_configured && quote.shipping_days[1] > 0 && ` Delivery usually ${quote.shipping_days[0]}–${quote.shipping_days[1]} days after dispatch.`}
-      </p>
+      {quote.shipping_configured && quote.shipping_days[1] > 0 && (
+        <p className="mt-3 text-xs text-muted-foreground">
+          Delivery usually {quote.shipping_days[0]}–{quote.shipping_days[1]} days after dispatch.
+        </p>
+      )}
     </section>
   );
 }

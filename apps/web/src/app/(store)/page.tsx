@@ -274,7 +274,7 @@ function Hero({
                 <span className="text-[2rem] font-medium leading-none tracking-[-0.04em] tabular-nums">{formatINR(String(price.price))}</span>
                 {price.was > 0 && <span className="text-[15px] text-muted-foreground line-through tabular-nums">{formatINR(String(price.was))}</span>}
                 {price.save > 0 && <span className="rounded-full bg-accent/12 px-2.5 py-1 text-[12px] font-medium text-[#a32a00]">Save {price.save}%</span>}
-                <span className="basis-full text-[12.5px] text-muted-foreground">Per calendar, GST included</span>
+                <span className="basis-full text-[12.5px] text-muted-foreground">Per calendar</span>
               </div>
             )}
 
@@ -320,7 +320,7 @@ function facts(products: ProductSummary[], templateCount: number) {
   const prices = products.map((p) => Number(p.price_from)).filter((n) => n > 0);
   const out = [{ value: '13', label: 'Pages: a cover and twelve months' }];
   if (templateCount) out.push({ value: `${templateCount}`, label: 'Editable designer templates' });
-  if (prices.length) out.push({ value: formatINR(String(Math.min(...prices))), label: 'Starting price, GST included' });
+  if (prices.length) out.push({ value: formatINR(String(Math.min(...prices))), label: 'Starting price' });
   if (products.length) out.push({ value: `${Math.min(...products.map((p) => p.production_days_min))}–${Math.max(...products.map((p) => p.production_days_max))} days`, label: 'To print and dispatch' });
   return out;
 }

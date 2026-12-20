@@ -48,7 +48,7 @@ export function ProductPurchasePanel({ product, previewHref, selectedVariantId }
             {pct}% off · save {formatINR(String(saving))}
           </span>
         )}
-        <span className="basis-full text-xs text-muted-foreground">Inclusive of GST · shipping calculated at checkout</span>
+        <span className="basis-full text-xs text-muted-foreground">Shipping calculated at checkout</span>
       </div>
 
       {byOrientation ? (

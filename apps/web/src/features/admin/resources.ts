@@ -366,7 +366,7 @@ export const RESOURCES: Record<string, ResourceConfig> = {
       { name: "paper_type", label: "Paper override" },
       {
         name: "price",
-        label: "Price (₹, incl. GST)",
+        label: "Price (₹)",
         type: "decimal",
         list: true,
       },

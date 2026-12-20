@@ -175,7 +175,7 @@ export function FreeToDesign({ facts, headingLevel = 'h2', contained = true }: {
           </H>
           <p className="max-w-md text-[16px] leading-relaxed text-muted-foreground">
             Make a custom desk calendar online at no cost. You only pay when you order the printed calendar
-            {facts.price ? `, from ${rupees(facts.price)} with GST included` : ''}.
+            {facts.price ? `, from ${rupees(facts.price)}` : ''}.
           </p>
         </div>
         <ul className="grid gap-px overflow-hidden rounded-[22px] bg-border sm:grid-cols-2">
