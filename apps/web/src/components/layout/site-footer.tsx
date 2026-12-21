@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { CookieSettingsLink } from '@/components/cookie-settings-link';
 import { NewsletterForm } from '@/features/storefront/newsletter-form';
 import { footerColumns, isExternal } from '@/lib/navigation';
 import type { SiteSettings } from '@/types/api';
@@ -61,6 +62,7 @@ export function SiteFooter({ site }: { site: SiteSettings | null }) {
           © {new Date().getFullYear()} {brand}
           {site?.price_note ? ` · ${site.price_note}` : ''}
           {site?.gstin ? ` · GSTIN ${site.gstin}` : ''}
+          <CookieSettingsLink className="ml-3 inline-flex min-h-9 items-center underline-offset-4 hover:text-white hover:underline" />
         </p>
         {socials.length > 0 && (
           <ul className="flex flex-wrap gap-x-5 gap-y-1">
