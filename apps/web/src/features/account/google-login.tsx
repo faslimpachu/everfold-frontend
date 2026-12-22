@@ -1,12 +1,12 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { Copy, ExternalLink } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/misc';
-import { toast } from 'sonner';
 import { api, errorMessage } from '@/lib/api';
+import { ExternalBrowserActions } from '@/components/external-browser';
 import { isInAppBrowser } from '@/lib/in-app-browser';
 import type { Me } from '@/types/api';
 
@@ -136,26 +136,16 @@ export function GoogleLogin({ clientId, onSuccess }: { clientId: string; onSucce
 
 /** Google refuses to sign people in inside the browsers built into Instagram, Facebook and similar apps. */
 function OpenInBrowser() {
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      toast.success('Link copied');
-    } catch {
-      toast.error('Could not copy. Use the menu at the top of the screen instead.');
-    }
-  };
   return (
     <div className="space-y-4 rounded-2xl bg-secondary p-5 text-sm" data-testid="open-in-browser">
       <p className="flex gap-2.5">
         <ExternalLink className="mt-0.5 size-4 shrink-0" aria-hidden />
         <span>
-          <strong className="font-medium">Open this page in Safari or Chrome to sign in.</strong> Google sign-in doesn&apos;t work inside this app. Open the app&apos;s menu and choose
-          &ldquo;Open in browser&rdquo;, or copy the link.
+          <strong className="font-medium">Open Everfold in Safari or Chrome to sign in.</strong> Google sign-in doesn&apos;t work inside this app. A design or cart you made here stays in
+          this app and won&apos;t appear in the other browser.
         </span>
       </p>
-      <Button type="button" variant="outline" onClick={copy}>
-        <Copy className="size-4" /> Copy link
-      </Button>
+      <ExternalBrowserActions />
     </div>
   );
 }

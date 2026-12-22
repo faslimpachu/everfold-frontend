@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { fontFaceCss } from '@cal/design-core';
 import { Suspense } from 'react';
 import { Analytics } from '@/components/analytics';
+import { ExternalBrowserPrompt } from '@/components/external-browser';
 import { NavigationProgress } from '@/components/navigation-progress';
 import { Providers } from '@/components/providers';
 import { brandStyle } from '@/lib/theme';
@@ -68,6 +69,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Suspense fallback={null}>
           <Analytics />
         </Suspense>
+        <ExternalBrowserPrompt />
       </body>
     </html>
   );

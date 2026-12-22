@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isInAppBrowser } from './in-app-browser';
+import { externalBrowser, isInAppBrowser } from './in-app-browser';
 
 describe('isInAppBrowser', () => {
   it.each([
@@ -13,4 +13,19 @@ describe('isInAppBrowser', () => {
     'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36',
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36',
   ])('leaves real browsers alone: %s', (ua) => expect(isInAppBrowser(ua)).toBe(false));
+});
+
+describe('externalBrowser', () => {
+  const url = 'https://www.everfolds.shop/templates?utm_source=ig&fbclid=abc';
+  it('opens Safari on iPhone and keeps the whole address, so ad clicks are still counted', () =>
+    expect(externalBrowser('iPhone; Instagram 459', url)).toEqual({ name: 'Safari', href: `x-safari-${url}` }));
+  it('opens Chrome on Android', () => {
+    const b = externalBrowser('Linux; Android 14; Instagram 459', `${url}#top`);
+    expect(b?.name).toBe('Chrome');
+    expect(b?.href).toMatch(/^intent:\/\/www\.everfolds\.shop\/templates\?utm_source=ig&fbclid=abc#Intent;scheme=https;.*package=com\.android\.chrome;end$/);
+  });
+  it('offers nothing on other devices or for other kinds of address', () => {
+    expect(externalBrowser('Windows NT 10.0', url)).toBeNull();
+    expect(externalBrowser('iPhone', 'javascript:alert(1)')).toBeNull();
+  });
 });
