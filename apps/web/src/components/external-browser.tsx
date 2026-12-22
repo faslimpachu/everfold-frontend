@@ -19,6 +19,9 @@ export function ExternalBrowserActions({ focusFirst = false }: { focusFirst?: bo
   // Only ever mounted in the browser, after the in-app check, so this is safe to read on the first render.
   const [browser] = useState<ExternalBrowser | null>(refresh);
   const [link, setLink] = useState('');
+  const [stuck, setStuck] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
   const main = useRef<HTMLAnchorElement>(null);
   // The dialog skips links when it chooses what to focus and would outline "Copy link" instead.
   useEffect(() => {
@@ -44,9 +47,15 @@ export function ExternalBrowserActions({ focusFirst = false }: { focusFirst?: bo
             onClick={(e) => {
               const now = refresh();
               if (now) e.currentTarget.href = now.href;
+              // A blocked link fails silently. Still looking at this page two seconds later means it was blocked
+              // (or the app is asking permission, and then the steps do no harm).
+              window.clearTimeout(timer.current);
+              timer.current = window.setTimeout(() => {
+                if (document.visibilityState === 'visible') setStuck(true);
+              }, 2000);
             }}
           >
-            Open in {browser.name} <ArrowUpRight aria-hidden />
+            {browser.name === 'browser' ? 'Open in my browser' : `Open in ${browser.name}`} <ArrowUpRight aria-hidden />
           </a>
         </Button>
       )}
@@ -54,9 +63,17 @@ export function ExternalBrowserActions({ focusFirst = false }: { focusFirst?: bo
         <Copy aria-hidden /> Copy link
       </Button>
       {link && <p className="select-all break-all rounded-xl bg-muted p-3 text-[13px]">{link}</p>}
-      <p className="text-[13px] leading-relaxed text-muted-foreground">
-        Button not working? Tap the menu (<span aria-label="three dots">⋯</span>) at the top of the screen, then choose &ldquo;Open in external browser&rdquo;.
-      </p>
+      <div role="status" data-testid="menu-steps" data-stuck={stuck || undefined} className={stuck ? 'rounded-2xl bg-accent/10 p-4 text-[15px] ring-2 ring-accent' : 'text-[13px] text-muted-foreground'}>
+        <p className={stuck ? 'font-medium' : undefined}>{stuck ? "Didn't open? Do this instead:" : 'Or do it from the app menu:'}</p>
+        <ol className="mt-1.5 list-decimal space-y-1 pl-5 leading-relaxed">
+          <li>
+            Tap <strong className="font-semibold">⋯</strong> at the top right of the screen
+          </li>
+          <li>
+            Choose <strong className="font-semibold">Open in external browser</strong>
+          </li>
+        </ol>
+      </div>
     </div>
   );
 }

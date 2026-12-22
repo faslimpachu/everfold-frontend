@@ -17,8 +17,15 @@ describe('isInAppBrowser', () => {
 
 describe('externalBrowser', () => {
   const url = 'https://www.everfolds.shop/templates?utm_source=ig&fbclid=abc';
-  it('opens Safari on iPhone and keeps the whole address, so ad clicks are still counted', () =>
-    expect(externalBrowser('iPhone; Instagram 459', url)).toEqual({ name: 'Safari', href: `x-safari-${url}` }));
+  it.each([
+    ['iPhone; Instagram 459', 'instagram'],
+    ['iPhone; Barcelona 400', 'barcelona'],
+  ])('uses the app\'s own link on iPhone and keeps the whole address, so ad clicks are still counted: %s', (ua, scheme) => {
+    const b = externalBrowser(ua, url);
+    expect(b?.href).toMatch(new RegExp(`^${scheme}://extbrowser/\\?url=`));
+    expect(new URL(b?.href ?? '').searchParams.get('url')).toBe(url);
+  });
+  it('opens Safari from Facebook on iPhone', () => expect(externalBrowser('iPhone [FBAN/FBIOS]', url)).toEqual({ name: 'Safari', href: `x-safari-${url}` }));
   it('opens Chrome on Android', () => {
     const b = externalBrowser('Linux; Android 14; Instagram 459', `${url}#top`);
     expect(b?.name).toBe('Chrome');
